@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>정별 뽑기</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="운빨 뽑기 홈">
+        <span class="brand-mark">R</span>
+        <span>정별 뽑기</span>
+      </a>
+
+      <div class="coin-display" aria-live="polite">
+        <span class="coin-icon">●</span>
+        <span id="coinAmount">0</span>
+        <span class="coin-label">COIN</span>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <aside class="side-column left-column">
+        <button class="side-button inventory-button" id="inventoryOpen" type="button">
+          <span class="side-button-icon">▤</span>
+          <span>인벤토리</span>
+        </button>
+
+        <section class="side-card progress-card">
+          <p class="side-card-label">나의 뽑기 기록</p>
+          <p class="pull-count"><strong id="totalPulls">0</strong><span>회</span></p>
+          <div class="progress-track" aria-label="10회 뽑기 진행도">
+            <div class="progress-fill" id="luckProgress"></div>
+          </div>
+          <p class="progress-caption" id="luckProgressText">행운까지 10회 남음</p>
+        </section>
+      </aside>
+
+      <section class="gacha-stage" aria-label="아이템 뽑기">
+        <div class="stage-eyebrow">JEONG STAR DRAW</div>
+        <h1>정별 뽑기</h1>
+        <p class="stage-description">버튼을 눌러 아이템을 뽑아보세요!</p>
+
+        <div class="luck-banner" id="luckBanner" role="status">
+          <span class="luck-banner-icon">✦</span>
+          <span id="luckBannerText">10번째 뽑기마다 행운 2배!</span>
+        </div>
+        <div class="active-luck-status" id="activeLuckStatus" role="status" hidden></div>
+
+        <div class="reel-frame" id="reelFrame" aria-label="뽑기 결과가 표시되는 곳">
+          <div class="reel-track" id="reelTrack">
+            <div class="reel-item rarity-common">뽑기를 시작해 보세요.</div>
+          </div>
+          <div class="reel-pointer"></div>
+        </div>
+
+        <div class="result-area" id="resultArea" aria-live="polite" hidden>
+          <img id="resultImage" class="result-image" src="" alt="뽑은 아이템" />
+          <div class="result-copy">
+            <p class="result-label">획득 아이템</p>
+            <p class="result-name" id="resultName"></p>
+            <p class="result-rarity" id="resultRarity"></p>
+          </div>
+        </div>
+
+        <button class="draw-button" id="drawButton" type="button">
+          <span class="draw-button-main">뽑기</span>
+          <span class="draw-button-sub"></span>
+        </button>
+        <p class="stage-footnote">뽑기 결과와 코인은 이 브라우저에 자동 저장됩니다.</p>
+      </section>
+
+      <aside class="side-column right-column">
+        <button class="side-button shop-button" id="shopOpen" type="button">
+          <span class="side-button-icon">🛒</span>
+          <span>상점</span>
+        </button>
+
+        <section class="side-card odds-card">
+          <p class="side-card-label">아이템 등장 확률</p>
+          <div class="odds-row"><span class="rarity-dot common-dot"></span><span>일반</span><strong>70%</strong></div>
+          <div class="odds-row"><span class="rarity-dot rare-dot"></span><span>레어</span><strong>29.3%</strong></div>
+          <div class="odds-row"><span class="rarity-dot legendary-dot"></span><span>전설</span><strong>0.7%</strong></div>
+          <p class="odds-footnote">10번째 뽑기는 행운 2배 적용됩니다.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="page-footer">베타 버전</footer>
+  </div>
+
+  <!-- 인벤토리 -->
+  <div class="modal-backdrop" id="inventoryModal" hidden>
+    <section class="modal inventory-modal" role="dialog" aria-modal="true" aria-labelledby="inventoryTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">MY COLLECTION</p>
+          <h2 id="inventoryTitle">내 인벤토리</h2>
+        </div>
+        <button class="icon-button" id="inventoryClose" type="button" aria-label="인벤토리 닫기">✕</button>
+      </div>
+      <div class="inventory-layout">
+        <div class="inventory-list-wrap">
+          <p class="section-label">보유 아이템</p>
+          <div class="inventory-list" id="inventoryList"></div>
+        </div>
+        <div class="inventory-detail" id="inventoryDetail">
+          <div class="empty-detail-icon">✧</div>
+          <p class="empty-detail-title">아이템을 선택해 주세요</p>
+          <p class="empty-detail-copy">선택한 아이템의 정보와 판매 가격이 여기에 표시됩니다.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 상점 -->
+  <div class="modal-backdrop" id="shopModal" hidden>
+    <section class="modal shop-modal" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+      <button class="icon-button modal-corner-close" id="shopClose" type="button" aria-label="상점 닫기">✕</button>
+      <div class="shop-emoji">🛍️</div>
+      <p class="modal-eyebrow">LUCKY SHOP</p>
+      <h2 id="shopTitle">행운 상점</h2>
+      <p class="shop-message">포션을 구매해 더 높은 등급의 아이템을 노려보세요!</p>
+      <div class="shop-list" id="shopList"></div>
+      <p class="shop-note">행운 포션 효과는 한 번에 하나만 사용할 수 있어요.</p>
+    </section>
+  </div>
+
+  <!-- 전설 아이템 특별 연출 -->
+  <div class="legendary-scene" id="legendaryScene" hidden>
+    <div class="legendary-rays"></div>
+    <div class="legendary-spark legendary-spark-one">✦</div>
+    <div class="legendary-spark legendary-spark-two">✧</div>
+    <div class="legendary-spark legendary-spark-three">✦</div>
+    <div class="legendary-content">
+      <p class="legendary-overline">★ LEGENDARY ★</p>
+      <p class="legendary-congrats">믿을 수 없는 행운!</p>
+      <div class="legendary-image-frame">
+        <img id="legendaryImage" src="" alt="전설 아이템" />
+      </div>
+      <h2 id="legendaryName"></h2>
+      <p class="legendary-caption">전설 아이템을 획득했습니다!</p>
+      <button class="legendary-close-button" id="legendaryClose" type="button">확인</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
